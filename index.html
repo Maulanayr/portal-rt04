@@ -1029,7 +1029,7 @@
     const p = document.getElementById("loginPass").value;
     const found = appData.users.find(x => x.username.toLowerCase() === u && x.pass === p);
     if (!found) {
-      alert("Username atau Password salah! (Akun bawaan: admin / rt04oke)");
+      alert("Username atau Password salah!");
       return;
     }
     currentUser = found;
