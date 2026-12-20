@@ -745,6 +745,7 @@
       </div>
       <div style="display:flex;gap:4px;flex-shrink:0;">
         <button id="btnResetDemo" onclick="resetDemoData()" class="btn-sm" style="background:#334155;color:#fff;border:none;">Reset</button>
+        <button onclick="manualCloudSync()" class="btn-sm" style="background:#10b981;color:#fff;border:none;">💾 Simpan ke Cloud</button>
         <button onclick="logoutAdmin()" class="btn-sm" style="background:#ef4444;color:#fff;border:none;">Keluar</button>
       </div>
     </div>
@@ -1399,8 +1400,8 @@
     <section id="sec-kas">
       <div class="row-between">
         <div>
-          <h2>Transparansi Kas RT</h2>
-			<p class="sub">Laporan saldo rutin &amp; dana pemakaman</p>
+          <h2>Transparansi 5 Pos Kas RT</h2>
+			<p class="sub">Pemisahan dana rutin &amp; dana duka</p>
         </div>
         <button class="btn-sm" onclick="openMutasiModal('all')">Lihat Mutasi</button>
       </div>
@@ -1836,13 +1837,13 @@
     demografi: { ...DEFAULT_DATA.demografi, ...(saved.demografi || {}) },
     kas: (saved.kas && typeof saved.kas === "object" && Object.keys(saved.kas).length > 0) ? saved.kas : clone(DEFAULT_DATA.kas),
     users: (Array.isArray(saved.users) && saved.users.length > 0) ? saved.users : clone(DEFAULT_DATA.users),
-      mutasi: Array.isArray(saved.mutasi) ? saved.mutasi.map((m, idx) => ({
+      mutasi: (Array.isArray(saved.mutasi) && saved.mutasi.length > 0) ? saved.mutasi.map((m, idx) => ({
         ...m,
         id: m.id || (Date.now() + idx),
         posKey: inferPosKey(m) || "operasional"
       })) : clone(DEFAULT_DATA.mutasi),
-      warga: Array.isArray(saved.warga) ? saved.warga.map(normalizeHouse) : clone(DEFAULT_DATA.warga),
-      bansosRecipients: Array.isArray(saved.bansosRecipients) ? saved.bansosRecipients : clone(DEFAULT_DATA.bansosRecipients)
+      warga: (Array.isArray(saved.warga) && saved.warga.length > 0) ? saved.warga.map(normalizeHouse) : clone(DEFAULT_DATA.warga),
+      bansosRecipients: (Array.isArray(saved.bansosRecipients) && saved.bansosRecipients.length > 0) ? saved.bansosRecipients : clone(DEFAULT_DATA.bansosRecipients)
     };
   }
 
@@ -1946,6 +1947,7 @@
     appData.lastUpdate = todayTextID();
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      if (typeof syncSaveAppData === 'function') syncSaveAppData(appData);
     } catch (e) {
       storageAvailable = false;
       toast("Peringatan: Penyimpanan browser penuh atau diblokir.");
@@ -2676,6 +2678,8 @@ if (syncKas && kursiApplied > 0 && appData.kas.aset) {
     saveStorage();
     document.getElementById("editRumahSelect").value = newKode;
     populateEditUnitForm();
+    if (typeof renderAll === 'function') renderAll();
+    if (typeof updateDashboard === 'function') updateDashboard();
     toast(`Data rumah ${newKode} & ${w.kks.length} KK berhasil disimpan!`);
   }
 
@@ -2686,6 +2690,8 @@ if (syncKas && kursiApplied > 0 && appData.kas.aset) {
     if (!confirm(`Hapus rumah ${kode} (${w.inisial}) beserta ${w.kks.length} data KK-nya?\n\nCatatan: Riwayat mutasi kas tetap aman.`)) return;
     appData.warga = appData.warga.filter(x => x.rumah !== kode);
     saveStorage();
+    if (typeof renderAll === 'function') renderAll();
+    if (typeof updateDashboard === 'function') updateDashboard();
     toast(`Rumah ${kode} dihapus.`);
   }
 
@@ -7207,4 +7213,111 @@ function renderPublicDynIuran() {
   })();
 </script>
 </body>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = "https://afhamcoslggmvmxzoebi.supabase.co";
+  const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFmaGFtY29zbGdnbXZteHpvZWJpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc2ODU1NDQsImV4cCI6MjExMzI2MTU0NH0.73zbRNgGEQiA1arvJHm1gUzP4XQBNLLujQHhC3sA2Ec";
+
+  let sbClient = null;
+  try {
+    if (window.supabase) {
+      sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    }
+  } catch(e) { console.error('Supabase init error:', e); }
+
+  async function syncLoadAppData() {
+    if (!sbClient) return null;
+    try {
+      const { data, error } = await sbClient
+        .from('portal_data')
+        .select('data')
+        .eq('key', 'main_data')
+        .single();
+      if (data && data.data) {
+        return data.data;
+      }
+    } catch(err) {
+      console.error('Load cloud error:', err);
+    }
+    return null;
+  }
+
+  async function syncSaveAppData(appDataObj) {
+    if (!sbClient) return;
+    try {
+      const { error } = await sbClient
+        .from('portal_data')
+        .upsert({ key: 'main_data', data: appDataObj, updated_at: new Date() }, { onConflict: 'key' });
+      if (error) console.error('Cloud save error:', error);
+    } catch(err) {
+      console.error('Cloud save error:', err);
+    }
+  }
+
+  window.manualCloudSync = async function() {
+    if (typeof syncSaveAppData === 'function' && typeof appData !== 'undefined') {
+      await syncSaveAppData(appData);
+      if (typeof toast === 'function') toast('☁️ Berhasil menyimpan ke Supabase Cloud!');
+      else alert('Berhasil menyimpan ke Supabase Cloud!');
+    }
+  };
+
+  window.addEventListener('DOMContentLoaded', async () => {
+    if (!sbClient) return;
+    
+    const cloudData = await syncLoadAppData();
+    if (cloudData && typeof appData !== 'undefined') {
+      // Always preserve warga array from local if cloud doesn't have it or is empty
+      if (!cloudData.warga || !Array.isArray(cloudData.warga) || cloudData.warga.length === 0) {
+        cloudData.warga = appData.warga;
+      }
+      // Also preserve demografi
+      if (!cloudData.demografi) {
+        cloudData.demografi = appData.demografi;
+      }
+      // Also preserve bansos program
+      if (!cloudData.bansosProg && appData.bansosProg) {
+        cloudData.bansosProg = appData.bansosProg;
+      }
+      if (!cloudData.bansosJadwal && appData.bansosJadwal) {
+        cloudData.bansosJadwal = appData.bansosJadwal;
+      }
+      appData = cloudData;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch(e){}
+      if (typeof renderAll === 'function') renderAll();
+      if (typeof updateDashboard === 'function') updateDashboard();
+    } else if (typeof appData !== 'undefined' && appData) {
+      await syncSaveAppData(appData);
+    }
+
+    sbClient
+      .channel('public:portal_data')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'portal_data' }, payload => {
+        if (payload.new && payload.new.data) {
+          let incoming = payload.new.data;
+          // Always preserve warga array from local if cloud payload doesn't have it or is empty
+          if (!incoming.warga || !Array.isArray(incoming.warga) || incoming.warga.length === 0) {
+            incoming.warga = appData.warga;
+          }
+          // Also preserve demografi
+          if (!incoming.demografi) {
+            incoming.demografi = appData.demografi;
+          }
+          // Also preserve bansos program
+          if (!incoming.bansosProg && appData.bansosProg) {
+            incoming.bansosProg = appData.bansosProg;
+          }
+          if (!incoming.bansosJadwal && appData.bansosJadwal) {
+            incoming.bansosJadwal = appData.bansosJadwal;
+          }
+          appData = incoming;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch(e){}
+          if (typeof renderAll === 'function') renderAll();
+          if (typeof updateDashboard === 'function') updateDashboard();
+          if (typeof toast === 'function') toast('🔄 Data tersinkron dari cloud!');
+        }
+      })
+      .subscribe();
+  });
+</script>
 </html>
