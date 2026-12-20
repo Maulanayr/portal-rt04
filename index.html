@@ -797,7 +797,7 @@
         <option value="kebersihan">Kas Kebersihan</option>
         <option value="keamanan">Kas Keamanan</option>
         <option value="operasional">Kas Operasional RT</option>
-        <option value="aset">Dana Aset Kursi</option>
+ <!-- <option value="aset">Dana Aset Kursi</option> -->
         <option value="pemakaman">Dana Pemakaman (2jt/KK)</option>
       </select>
       <label>Jenis Transaksi</label>
@@ -844,7 +844,7 @@
         <button type="button" id="btnCancelPosKas" class="btn-shortcut" style="display:none;" onclick="resetPosKasForm()">Batal Edit</button>
         <div id="adminPosKasList" style="margin-top:8px;"></div>
         <p style="font-size:10px;color:#94a3b8;margin-top:6px;">
-          *Pos Kebersihan, Keamanan, Aset Kursi &amp; Pemakaman bisa diedit nama/saldo/keterangannya, tetapi dilindungi dari hapus agar iuran otomatis tidak error. Pos Operasional &amp; pos baru bebas ditambah, diedit, atau dihapus.
+          *Pos Kebersihan, Keamanan &amp; Pemakaman bisa diedit nama/saldo/keterangannya, tetapi dilindungi dari hapus agar iuran otomatis tidak error. Pos Operasional &amp; pos baru bebas ditambah, diedit, atau dihapus.
         </p>
       </div>
       <button type="button" class="btn-shortcut" onclick="openDataIOTab('ioPaneMutasi')">📤 Ekspor / Impor Riwayat Mutasi Transaksi →</button>
@@ -1399,8 +1399,8 @@
     <section id="sec-kas">
       <div class="row-between">
         <div>
-          <h2>Transparansi 5 Pos Kas RT</h2>
-          <p class="sub">Pemisahan dana rutin, aset &amp; dana duka</p>
+          <h2>Transparansi Kas RT</h2>
+			<p class="sub">Laporan saldo rutin &amp; dana pemakaman</p>
         </div>
         <button class="btn-sm" onclick="openMutasiModal('all')">Lihat Mutasi</button>
       </div>
@@ -1488,9 +1488,7 @@
 
       <input type="text" id="searchBansosInput" class="search-input" style="margin-top:8px;" placeholder="Cek status penerima (No. Rumah atau Nama KTP)..." oninput="renderBansosSearch(this.value)" />
       <div class="chips">
-        <button class="chip" onclick="quickBansos('C-02')">Uji: C-02</button>
-        <button class="chip" onclick="quickBansos('Mariah')">Uji: Mariah</button>
-        <button class="chip" onclick="quickBansos('A-01')">Uji: A-01</button>
+
       </div>
       <div id="bansosResult" style="margin-top:8px;"></div>
       <p class="sub" style="font-size:11px;margin-top:10px;">
@@ -1686,14 +1684,14 @@
       kebersihan: { nama: "Kas Kebersihan", saldo: 1450000, ket: "Iuran Rp 25rb/rmh" },
       keamanan: { nama: "Kas Keamanan", saldo: 2180000, ket: "Iuran Rp 30rb/rmh" },
       operasional: { nama: "Operasional RT", saldo: 925000, ket: "ATK, lampu & umum" },
-      aset: { nama: "Dana Aset Kursi", saldo: 460000, ket: "Target Rp 200rb/rmh" }
+ // aset: { nama: "Dana Aset Kursi", saldo: 460000, ket: "Target Rp 200rb/rmh" }
     },
     saldoPemakaman: 5800000,
     mutasi: [
       { id: 1, tgl: "15 Des 2026", posKey: "kebersihan", pos: "Kas Kebersihan", jenis: "keluar", nominal: 1100000, ket: "Upah petugas sampah Des 2026" },
       { id: 2, tgl: "14 Des 2026", posKey: "keamanan", pos: "Kas Keamanan", jenis: "keluar", nominal: 2400000, ket: "Gaji 2 satpam lingkungan" },
       { id: 3, tgl: "12 Des 2026", posKey: "pemakaman", pos: "Pemakaman", jenis: "masuk", nominal: 400000, ket: "Cicilan dana pemakaman B-04 (KK-2)" },
-      { id: 4, tgl: "10 Des 2026", posKey: "aset", pos: "Dana Aset Kursi", jenis: "masuk", nominal: 50000, ket: "Cicilan kursi B-04 & C-02" },
+     // { id: 4, tgl: "10 Des 2026", posKey: "aset", pos: "Dana Aset Kursi", jenis: "masuk", nominal: 50000, ket: "Cicilan kursi B-04 & C-02" },
       { id: 5, tgl: "05 Des 2026", posKey: "pemakaman", pos: "Pemakaman", jenis: "masuk", nominal: 200000, ket: "Cicilan dana pemakaman C-02 (KK-1)" }
     ],
     bansosProg: "Bantuan Pangan Beras 30 Kg (Alokasi Tahap IV) • Kuota RT: 18 KPM",
@@ -1767,7 +1765,7 @@
     const p = String(m.pos || m.pos_kode || m.pos_nama || "").toLowerCase();
     if (p.includes("bersih") || p.includes("sampah")) return "kebersihan";
     if (p.includes("aman") || p.includes("satpam") || p.includes("ronda")) return "keamanan";
-    if (p.includes("aset") || p.includes("kursi")) return "aset";
+//    if (p.includes("aset") || p.includes("kursi")) return "aset";
     if (p.includes("makam") || p.includes("duka")) return "pemakaman";
     if (p.includes("operasional") || p.includes("umum") || p.includes("rt")) return "operasional";
     return null;
@@ -2454,7 +2452,7 @@
       kursiApplied = Math.min(w.kursiTarget - w.kursi, addKursi);
       w.kursi += kursiApplied;
     }
-    if (syncKas && kursiApplied > 0) {
+if (syncKas && kursiApplied > 0 && appData.kas.aset) {
       appData.kas.aset.saldo += kursiApplied;
       addMutasi("aset", "masuk", kursiApplied, `Setoran aset kursi ${w.rumah} (${w.inisial})`);
     }
@@ -3434,7 +3432,7 @@ kas: (parsed.kas && typeof parsed.kas === "object" && Object.keys(parsed.kas).le
       { key: "kebersihan", label: "Kebersihan" },
       { key: "keamanan", label: "Keamanan" },
       { key: "operasional", label: "Operasional" },
-      { key: "aset", label: "Aset Kursi" },
+//      { key: "aset", label: "Aset Kursi" },
       { key: "pemakaman", label: "Pemakaman" }
     ];
     const titleObj = filters.find(f => f.key === currentMutasiFilter);
@@ -3859,7 +3857,7 @@ kas: (parsed.kas && typeof parsed.kas === "object" && Object.keys(parsed.kas).le
     toast("Catatan: localStorage browser diblokir, data & sesi login mungkin tidak tersimpan.");
   }
 // ===== FITUR TAMBAHAN: KELOLA POS KAS, EDIT/HAPUS MUTASI, KONTAK DARURAT, EXCEL .XLSX & PDF =====
-  const CORE_POS_KEYS = ["kebersihan", "keamanan", "aset", "pemakaman"];
+ const CORE_POS_KEYS = ["kebersihan", "keamanan", "pemakaman"];
 
   function slugifyPosKey(nama) {
     let base = String(nama || "").toLowerCase().trim()
@@ -3871,7 +3869,7 @@ kas: (parsed.kas && typeof parsed.kas === "object" && Object.keys(parsed.kas).le
 
   function ensureCorePos() {
     if (!appData.kas || typeof appData.kas !== "object") appData.kas = clone(DEFAULT_DATA.kas);
-    ["kebersihan", "keamanan", "aset"].forEach(k => {
+   ["kebersihan", "keamanan"].forEach(k => {
       if (!appData.kas[k]) appData.kas[k] = clone(DEFAULT_DATA.kas[k]);
     });
   }
@@ -5226,7 +5224,515 @@ rows.push(`
     }
   }
 
-  function renderPublicDynIuran() {
+  // ===== RINCIAN BELUM BAYAR IURAN TAMBAHAN + INTEGRASI CEK RUMAH =====
+  (function initDynIuranDetail() {
+    let _modalPosKey = "";
+    let _modalFilter = "all";
+
+    const safeEsc = s => (typeof esc === "function" ? esc(s) : String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])));
+    const safeRp = n => (typeof rp === "function" ? rp(n) : "Rp " + Math.max(0, Number(n) || 0).toLocaleString("id-ID"));
+    const normTxt = s => String(s || "").replace(/\s+/g, " ").trim().toLowerCase();
+
+    function getCurrentYm() {
+      const now = new Date();
+      const y = typeof selectedCekYear !== "undefined" ? selectedCekYear : now.getFullYear();
+      const m = typeof selectedCekMonth !== "undefined" ? selectedCekMonth : now.getMonth();
+      return `${y}-${String(m + 1).padStart(2, "0")}`;
+    }
+
+    function formatYmLabel(ym) {
+      if (typeof formatYmID === "function") return formatYmID(ym);
+      return ym;
+    }
+
+    function getActivePosList() {
+      return typeof getDynamicPosList === "function" ? getDynamicPosList() : [];
+    }
+
+    function buildPosInfo(p) {
+      const bucket = typeof ensureDynPosBucket === "function" ? ensureDynPosBucket(p.key) : {};
+      const aktifRumah = (typeof appData !== "undefined" && Array.isArray(appData.warga))
+        ? appData.warga.filter(w => w.kategori !== "kosong")
+        : [];
+      const curYm = getCurrentYm();
+      const target = Math.max(0, Number(p.target) || 0);
+      const rows = [];
+      let belum = 0;
+      let cicil = 0;
+      let lunas = 0;
+      let totalPaid = 0;
+
+      if (p.skema === "cicilan_rumah") {
+        aktifRumah.forEach(w => {
+          const paid = Math.max(0, Number((bucket.rumah || {})[w.rumah]) || 0);
+          totalPaid += paid;
+          let status = "belum";
+          if (target > 0 && paid >= target) status = "lunas";
+          else if (paid > 0) status = "cicil";
+          if (status === "lunas") lunas++;
+          else if (status === "cicil") cicil++;
+          else belum++;
+          const sisa = target > 0 ? Math.max(0, target - paid) : 0;
+          const pct = target > 0 ? Math.min(100, Math.round((paid / target) * 100)) : 0;
+          rows.push({ rumah: w.rumah, label: w.inisial || "", paid, target, sisa, pct, status, isKk: false, kd: "" });
+        });
+      } else if (p.skema === "cicilan_kk") {
+        aktifRumah.forEach(w => {
+          const kks = (Array.isArray(w.kks) && w.kks.length > 0) ? w.kks : [{ kode: "KK-1", nama: w.inisial || "" }];
+          kks.forEach((k, idx) => {
+            const kd = k.kode || `KK-${idx + 1}`;
+            const paid = Math.max(0, Number(((bucket.kk || {})[w.rumah] || {})[kd]) || 0);
+            totalPaid += paid;
+            let status = "belum";
+            if (target > 0 && paid >= target) status = "lunas";
+            else if (paid > 0) status = "cicil";
+            if (status === "lunas") lunas++;
+            else if (status === "cicil") cicil++;
+            else belum++;
+            const sisa = target > 0 ? Math.max(0, target - paid) : 0;
+            const pct = target > 0 ? Math.min(100, Math.round((paid / target) * 100)) : 0;
+            rows.push({ rumah: w.rumah, label: k.nama || w.inisial || kd, paid, target, sisa, pct, status, isKk: true, kd });
+          });
+        });
+      } else if (p.skema === "bulanan") {
+        aktifRumah.forEach(w => {
+          const isPaid = !!((bucket.bulanan || {})[w.rumah] && bucket.bulanan[w.rumah][curYm]);
+          const status = isPaid ? "lunas" : "belum";
+          if (isPaid) {
+            lunas++;
+            totalPaid += target;
+          } else {
+            belum++;
+          }
+          rows.push({
+            rumah: w.rumah,
+            label: w.inisial || "",
+            paid: isPaid ? target : 0,
+            target,
+            sisa: isPaid ? 0 : target,
+            pct: isPaid ? 100 : 0,
+            status,
+            isKk: false,
+            kd: ""
+          });
+        });
+      }
+
+      const rank = { belum: 0, cicil: 1, lunas: 2 };
+      rows.sort((a, b) => {
+        const diff = rank[a.status] - rank[b.status];
+        if (diff !== 0) return diff;
+        const rCmp = String(a.rumah || "").localeCompare(String(b.rumah || ""), "id", { numeric: true });
+        if (rCmp !== 0) return rCmp;
+        return String(a.kd || "").localeCompare(String(b.kd || ""), "id", { numeric: true });
+      });
+
+      return { rows, belum, cicil, lunas, totalPaid, curYm, target };
+    }
+
+    function injectCSS() {
+      if (document.getElementById("rt04DynDetailStyle")) return;
+      const st = document.createElement("style");
+      st.id = "rt04DynDetailStyle";
+      st.textContent = `
+        .rt04-dyn-extra { margin-top:8px; display:flex; flex-direction:column; gap:6px; }
+        .rt04-dyn-chips { display:flex; flex-wrap:wrap; gap:4px; }
+        .rt04-chip { font-size:10px; font-weight:700; padding:2px 7px; border-radius:99px; line-height:1.3; }
+        .rt04-chip.belum { background:#fee2e2; color:#b91c1c; }
+        .rt04-chip.cicil { background:#fef3c7; color:#b45309; }
+        .rt04-chip.lunas { background:#d1fae5; color:#047857; }
+        .rt04-dyn-btn { width:100%; padding:6px 10px; border-radius:8px; border:1px solid var(--border,#cbd5e1); background:#f8fafc; color:#0f172a; font-size:11px; font-weight:700; cursor:pointer; text-align:center; }
+        .rt04-dyn-btn:hover { background:#ecfdf5; border-color:#10b981; color:#047857; }
+        .rt04-modal-bg { position:fixed; inset:0; background:rgba(15,23,42,0.58); z-index:9999; display:none; align-items:center; justify-content:center; padding:14px; }
+        .rt04-modal-bg.open { display:flex; }
+        .rt04-modal-box { width:100%; max-width:460px; max-height:86vh; background:#ffffff; color:#0f172a; border-radius:16px; display:flex; flex-direction:column; overflow:hidden; box-shadow:0 20px 45px rgba(15,23,42,0.28); }
+        .rt04-modal-hd { padding:14px 16px 10px; border-bottom:1px solid #e2e8f0; display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+        .rt04-modal-title { font-size:15px; font-weight:800; line-height:1.25; }
+        .rt04-modal-sub { font-size:11.5px; color:#64748b; margin-top:2px; }
+        .rt04-modal-close { border:none; background:#f1f5f9; color:#334155; width:30px; height:30px; border-radius:8px; font-size:18px; line-height:1; cursor:pointer; flex-shrink:0; }
+        .rt04-modal-tools { padding:10px 16px; border-bottom:1px solid #e2e8f0; display:flex; flex-direction:column; gap:8px; }
+        .rt04-modal-warn { font-size:11px; background:#fffbeb; border:1px solid #fde68a; color:#92400e; padding:7px 10px; border-radius:9px; line-height:1.35; }
+        .rt04-filter-row { display:flex; flex-wrap:wrap; gap:6px; }
+        .rt04-filter-btn { padding:4px 10px; border-radius:99px; border:1px solid #cbd5e1; background:#ffffff; color:#334155; font-size:11px; font-weight:700; cursor:pointer; }
+        .rt04-filter-btn.active { background:#047857; border-color:#047857; color:#ffffff; }
+        .rt04-wa-copy { width:100%; padding:7px 10px; border-radius:9px; border:1px solid #16a34a; background:#f0fdf4; color:#15803d; font-size:11.5px; font-weight:700; cursor:pointer; }
+        .rt04-modal-body { padding:10px 16px 14px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; }
+        .rt04-row-item { border:1px solid #e2e8f0; border-radius:10px; padding:9px 11px; display:flex; flex-direction:column; gap:4px; }
+        .rt04-row-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+        .rt04-row-name { font-size:12.5px; font-weight:700; color:#0f172a; }
+        .rt04-row-sub { font-size:11px; color:#64748b; }
+        .rt04-prog { height:6px; background:#e2e8f0; border-radius:99px; overflow:hidden; margin-top:2px; }
+        .rt04-prog > div { height:100%; background:#059669; }
+        .rt04-cek-dyn { margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1; display:flex; flex-direction:column; gap:7px; }
+        .rt04-cek-dyn-hd { font-size:12.5px; font-weight:800; color:#0f172a; }
+        .rt04-cek-dyn-item { border:1px solid #e2e8f0; border-radius:10px; padding:8px 10px; display:flex; flex-direction:column; gap:4px; background:#f8fafc; }
+      `;
+      document.head.appendChild(st);
+    }
+
+    function ensureModal() {
+      let bg = document.getElementById("rt04DynModal");
+      if (bg) return bg;
+      bg = document.createElement("div");
+      bg.id = "rt04DynModal";
+      bg.className = "rt04-modal-bg";
+      bg.innerHTML = `
+        <div class="rt04-modal-box" role="dialog" aria-modal="true">
+          <div class="rt04-modal-hd">
+            <div>
+              <div class="rt04-modal-title" id="rt04DynModalTitle">Rincian Iuran</div>
+              <div class="rt04-modal-sub" id="rt04DynModalSub"></div>
+            </div>
+            <button type="button" class="rt04-modal-close" id="rt04DynModalClose" aria-label="Tutup">×</button>
+          </div>
+          <div class="rt04-modal-tools" id="rt04DynModalTools"></div>
+          <div class="rt04-modal-body" id="rt04DynModalBody"></div>
+        </div>
+      `;
+      document.body.appendChild(bg);
+
+      bg.addEventListener("click", function(ev) {
+        if (ev.target === bg) closeModal();
+      });
+      document.getElementById("rt04DynModalClose").addEventListener("click", closeModal);
+      document.addEventListener("keydown", function(ev) {
+        if (ev.key === "Escape" && bg.classList.contains("open")) closeModal();
+      });
+      return bg;
+    }
+
+    function closeModal() {
+      const bg = document.getElementById("rt04DynModal");
+      if (bg) bg.classList.remove("open");
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          if (typeof toast === "function") toast("Daftar pengingat WA berhasil disalin!");
+          else alert("Daftar pengingat WA berhasil disalin!");
+        }).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        if (typeof toast === "function") toast("Daftar pengingat WA berhasil disalin!");
+        else alert("Daftar pengingat WA berhasil disalin!");
+      } catch (e) {
+        alert("Gagal menyalin otomatis. Silakan salin manual.");
+      }
+      ta.remove();
+    }
+
+    function copyWaReminder(posKey) {
+      const p = getActivePosList().find(x => String(x.key) === String(posKey));
+      if (!p) return;
+      const info = buildPosInfo(p);
+      const pending = info.rows.filter(r => r.status !== "lunas");
+      const ymLabel = formatYmLabel(info.curYm);
+
+      if (pending.length === 0) {
+        if (typeof toast === "function") toast("Semua warga sudah lunas untuk pos ini!");
+        else alert("Semua warga sudah lunas untuk pos ini!");
+        return;
+      }
+
+      const lines = [
+        `Assalamu'alaikum wr. wb.`,
+        `Rekap status *${p.nama}*${p.skema === "bulanan" ? " (" + ymLabel + ")" : ""}:`,
+        ``
+      ];
+      pending.forEach((r, idx) => {
+        const who = r.isKk ? `Blok ${r.rumah} - ${r.kd} (${r.label})` : `Blok ${r.rumah}${r.label ? " (" + r.label + ")" : ""}`;
+        if (p.skema === "bulanan") {
+          lines.push(`${idx + 1}. ${who} — Belum bayar`);
+        } else if (r.status === "cicil") {
+          lines.push(`${idx + 1}. ${who} — Mencicil ${safeRp(r.paid)}${r.sisa > 0 ? " (sisa " + safeRp(r.sisa) + ")" : ""}`);
+        } else {
+          lines.push(`${idx + 1}. ${who} — Belum bayar${r.target > 0 ? " (" + safeRp(r.target) + ")" : ""}`);
+        }
+      });
+      lines.push(``, `Mohon konfirmasi ke bendahara apabila sudah transfer/titip. Terima kasih.`);
+      copyText(lines.join("\n"));
+    }
+
+    function renderModalContent() {
+      const p = getActivePosList().find(x => String(x.key) === String(_modalPosKey));
+      if (!p) return closeModal();
+
+      const info = buildPosInfo(p);
+      const ymLabel = formatYmLabel(info.curYm);
+      const unitLabel = p.skema === "cicilan_kk" ? "KK" : "rumah";
+      const subText = p.skema === "bulanan"
+        ? `${safeRp(info.target)}/bln • ${ymLabel}`
+        : `Target ${safeRp(info.target)}/${unitLabel} • Saldo kas ${safeRp(p.saldo)}`;
+
+      document.getElementById("rt04DynModalTitle").textContent = p.nama;
+      document.getElementById("rt04DynModalSub").textContent = subText;
+
+      const diffUnmapped = p.skema !== "bulanan" ? (Number(p.saldo) || 0) - info.totalPaid : 0;
+      const warnHtml = diffUnmapped > 0
+        ? `<div class="rt04-modal-warn">Saldo kas tercatat <strong>${safeRp(diffUnmapped)}</strong> lebih besar dari total setoran per ${unitLabel}. Kemungkinan dana tersebut masuk lewat mutasi manual di Tab 2, bukan setoran warga per ${unitLabel}.</div>`
+        : "";
+
+      const toolsEl = document.getElementById("rt04DynModalTools");
+      const pendingCount = info.belum + info.cicil;
+      toolsEl.innerHTML = `
+        ${warnHtml}
+        <div class="rt04-filter-row">
+          <button type="button" class="rt04-filter-btn ${_modalFilter === "all" ? "active" : ""}" data-filter="all">Semua (${info.rows.length})</button>
+          <button type="button" class="rt04-filter-btn ${_modalFilter === "belum" ? "active" : ""}" data-filter="belum">Belum (${info.belum})</button>
+          ${p.skema !== "bulanan" ? `<button type="button" class="rt04-filter-btn ${_modalFilter === "cicil" ? "active" : ""}" data-filter="cicil">Mencicil (${info.cicil})</button>` : ""}
+          <button type="button" class="rt04-filter-btn ${_modalFilter === "lunas" ? "active" : ""}" data-filter="lunas">Lunas (${info.lunas})</button>
+        </div>
+        ${pendingCount > 0 ? `<button type="button" class="rt04-wa-copy" id="rt04DynWaCopy">Salin Daftar Belum Lunas ke WA (${pendingCount} ${unitLabel})</button>` : ""}
+      `;
+
+      const filtered = _modalFilter === "all" ? info.rows : info.rows.filter(r => r.status === _modalFilter);
+      const bodyEl = document.getElementById("rt04DynModalBody");
+      if (filtered.length === 0) {
+        bodyEl.innerHTML = `<div style="text-align:center;color:#64748b;font-size:12px;padding:18px 0;">Tidak ada data pada filter ini.</div>`;
+      } else {
+        bodyEl.innerHTML = filtered.map(r => {
+          const badgeTxt = r.status === "lunas" ? "Lunas" : (r.status === "cicil" ? "Mencicil" : "Belum Bayar");
+          const title = r.isKk
+            ? `Blok ${safeEsc(r.rumah)} • ${safeEsc(r.kd)}${r.label ? " (" + safeEsc(r.label) + ")" : ""}`
+            : `Blok ${safeEsc(r.rumah)}${r.label ? " (" + safeEsc(r.label) + ")" : ""}`;
+          const detail = p.skema === "bulanan"
+            ? (r.status === "lunas" ? `Lunas periode ${safeEsc(ymLabel)}` : `Belum membayar periode ${safeEsc(ymLabel)}${r.target > 0 ? " • " + safeRp(r.target) : ""}`)
+            : (r.target > 0
+              ? `Terkumpul: ${safeRp(r.paid)} / ${safeRp(r.target)}${r.sisa > 0 ? " • Sisa: " + safeRp(r.sisa) : ""}`
+              : `Terkumpul: ${safeRp(r.paid)}`);
+          const barHtml = p.skema !== "bulanan" && r.target > 0
+            ? `<div class="rt04-prog"><div style="width:${r.pct}%;"></div></div>`
+            : "";
+          return `
+            <div class="rt04-row-item">
+              <div class="rt04-row-top">
+                <div class="rt04-row-name">${title}</div>
+                <span class="rt04-chip ${r.status}">${badgeTxt}</span>
+              </div>
+              <div class="rt04-row-sub">${detail}</div>
+              ${barHtml}
+            </div>
+          `;
+        }).join("");
+      }
+
+      toolsEl.querySelectorAll(".rt04-filter-btn").forEach(btn => {
+        btn.addEventListener("click", function() {
+          _modalFilter = btn.dataset.filter || "all";
+          renderModalContent();
+        });
+      });
+      const waBtn = document.getElementById("rt04DynWaCopy");
+      if (waBtn) {
+        waBtn.addEventListener("click", function() {
+          copyWaReminder(_modalPosKey);
+        });
+      }
+    }
+
+    function openModal(posKey) {
+      injectCSS();
+      ensureModal();
+      _modalPosKey = posKey;
+      _modalFilter = "all";
+      renderModalContent();
+      document.getElementById("rt04DynModal").classList.add("open");
+    }
+
+    function enhanceDynCards() {
+      injectCSS();
+      const sec = document.getElementById("sec-iuran-tambahan");
+      if (!sec) return;
+      const list = getActivePosList();
+      if (list.length === 0) return;
+
+      const byName = new Map();
+      list.forEach(p => byName.set(normTxt(p.nama), p));
+
+      sec.querySelectorAll(".kas-grid .kas-item").forEach(card => {
+        const lbl = card.querySelector(".lbl");
+        if (!lbl) return;
+        const p = byName.get(normTxt(lbl.textContent));
+        if (!p) return;
+
+        const oldExtra = card.querySelector(".rt04-dyn-extra");
+        if (oldExtra) oldExtra.remove();
+
+        const info = buildPosInfo(p);
+        const pending = info.belum + info.cicil;
+        const extra = document.createElement("div");
+        extra.className = "rt04-dyn-extra";
+        extra.innerHTML = `
+          <div class="rt04-dyn-chips">
+            ${info.belum > 0 ? `<span class="rt04-chip belum">${info.belum} belum</span>` : ""}
+            ${info.cicil > 0 ? `<span class="rt04-chip cicil">${info.cicil} cicil</span>` : ""}
+            <span class="rt04-chip lunas">${info.lunas} lunas</span>
+          </div>
+          <button type="button" class="rt04-dyn-btn" data-pos-key="${safeEsc(p.key)}">
+            ${pending > 0 ? `Lihat Rincian (${pending} belum lunas)` : "Lihat Rincian (Semua lunas)"}
+          </button>
+        `;
+        card.appendChild(extra);
+      });
+    }
+
+    function findCekCard() {
+      const cards = Array.from(document.querySelectorAll("section, div.card"));
+      return cards.find(el => {
+        if (el.querySelector(".admin-form")) return false;
+        const h = el.querySelector("h2, h3");
+        return h && /cek\s*iuran/i.test((h.textContent || "").trim());
+      }) || null;
+    }
+
+    function renderCekRumahDyn() {
+      const cekSec = findCekCard();
+      if (!cekSec || typeof appData === "undefined" || !Array.isArray(appData.warga)) return;
+
+      const list = getActivePosList();
+      const strongs = Array.from(cekSec.querySelectorAll("strong"));
+      const matchEl = strongs.find(st => {
+        if (st.offsetParent === null) return false;
+        return /^Blok\s+(.+?)\s*\(/i.test((st.textContent || "").trim());
+      });
+
+      if (!matchEl) return;
+      const m = (matchEl.textContent || "").trim().match(/^Blok\s+(.+?)\s*\(/i);
+      if (!m) return;
+      const rumahKey = normTxt(m[1]);
+      const w = appData.warga.find(x => normTxt(x.rumah) === rumahKey);
+      if (!w) return;
+
+      let box = matchEl.parentElement;
+      while (box && box.parentElement && box.parentElement !== cekSec) {
+        const pTxt = box.parentElement.textContent || "";
+        if (/belum lunas\s*\(|matriks jan/i.test(pTxt) || box.parentElement.querySelector("input")) break;
+        if (box.id && /cek|result|hasil/i.test(box.id)) break;
+        box = box.parentElement;
+      }
+      if (!box) return;
+
+      if (list.length === 0) {
+        const old = box.querySelector(".rt04-cek-dyn");
+        if (old) old.remove();
+        return;
+      }
+
+      const curYm = getCurrentYm();
+      const ymLabel = formatYmLabel(curYm);
+      const items = list.map(p => {
+        const bucket = typeof ensureDynPosBucket === "function" ? ensureDynPosBucket(p.key) : {};
+        const target = Math.max(0, Number(p.target) || 0);
+        if (p.skema === "cicilan_rumah") {
+          const paid = Math.max(0, Number((bucket.rumah || {})[w.rumah]) || 0);
+          const sisa = target > 0 ? Math.max(0, target - paid) : 0;
+          const status = (target > 0 && paid >= target) ? "lunas" : (paid > 0 ? "cicil" : "belum");
+          const pct = target > 0 ? Math.min(100, Math.round((paid / target) * 100)) : 0;
+          return { key: p.key, nama: p.nama, skema: p.skema, lines: [{ label: "", paid, target, sisa, status, pct }] };
+        }
+        if (p.skema === "cicilan_kk") {
+          const kks = (Array.isArray(w.kks) && w.kks.length > 0) ? w.kks : [{ kode: "KK-1", nama: w.inisial || "" }];
+          const lines = kks.map((k, idx) => {
+            const kd = k.kode || `KK-${idx + 1}`;
+            const paid = Math.max(0, Number(((bucket.kk || {})[w.rumah] || {})[kd]) || 0);
+            const sisa = target > 0 ? Math.max(0, target - paid) : 0;
+            const status = (target > 0 && paid >= target) ? "lunas" : (paid > 0 ? "cicil" : "belum");
+            const pct = target > 0 ? Math.min(100, Math.round((paid / target) * 100)) : 0;
+            return { label: `${kd}: ${k.nama || w.inisial || kd}`, paid, target, sisa, status, pct };
+          });
+          return { key: p.key, nama: p.nama, skema: p.skema, lines };
+        }
+        const isPaid = !!((bucket.bulanan || {})[w.rumah] && bucket.bulanan[w.rumah][curYm]);
+        return { key: p.key, nama: p.nama, skema: "bulanan", lines: [{ label: ymLabel, paid: isPaid ? target : 0, target, sisa: isPaid ? 0 : target, status: isPaid ? "lunas" : "belum", pct: isPaid ? 100 : 0 }] };
+      });
+
+      const sig = JSON.stringify({ r: w.rumah, ym: curYm, items });
+      const existing = box.querySelector(".rt04-cek-dyn");
+      if (existing && existing.dataset.sig === sig) return;
+      if (existing) existing.remove();
+
+      injectCSS();
+      const wrap = document.createElement("div");
+      wrap.className = "rt04-cek-dyn";
+      wrap.dataset.sig = sig;
+      wrap.innerHTML = `<div class="rt04-cek-dyn-hd">Iuran Tambahan</div>` + items.map(it => {
+        const rowsHtml = it.lines.map(ln => {
+          const bTxt = ln.status === "lunas" ? "Lunas" : (ln.status === "cicil" ? "Mencicil" : "Belum Bayar");
+          const desc = it.skema === "bulanan"
+            ? `${safeEsc(ln.label)}${ln.target > 0 ? " • " + safeRp(ln.target) : ""}`
+            : `${ln.label ? safeEsc(ln.label) + " • " : ""}${safeRp(ln.paid)}${ln.target > 0 ? " / " + safeRp(ln.target) + (ln.sisa > 0 ? " (Sisa " + safeRp(ln.sisa) + ")" : "") : ""}`;
+          return `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span style="font-size:11px;color:#475569;">${desc}</span>
+              <span class="rt04-chip ${ln.status}">${bTxt}</span>
+            </div>
+            ${it.skema !== "bulanan" && ln.target > 0 ? `<div class="rt04-prog"><div style="width:${ln.pct}%;"></div></div>` : ""}
+          `;
+        }).join("");
+        return `<div class="rt04-cek-dyn-item"><div style="font-size:12px;font-weight:700;color:#0f172a;">${safeEsc(it.nama)}</div>${rowsHtml}</div>`;
+      }).join("");
+      box.appendChild(wrap);
+    }
+
+    function observeCekCard() {
+      const cekSec = findCekCard();
+      if (!cekSec || cekSec.dataset.rt04DynCekObs === "1") return;
+      cekSec.dataset.rt04DynCekObs = "1";
+      const obs = new MutationObserver(() => renderCekRumahDyn());
+      obs.observe(cekSec, { childList: true, subtree: true });
+      cekSec.addEventListener("change", () => setTimeout(renderCekRumahDyn, 60));
+    }
+
+    document.addEventListener("click", function(ev) {
+      if (!ev.target || !ev.target.closest) return;
+      const btn = ev.target.closest(".rt04-dyn-btn");
+      if (!btn) return;
+      const key = btn.getAttribute("data-pos-key");
+      if (key) openModal(key);
+    });
+
+    if (typeof window.renderPublicDynIuran === "function") {
+      const _origDynDetail = window.renderPublicDynIuran;
+      window.renderPublicDynIuran = function() {
+        _origDynDetail.apply(this, arguments);
+        enhanceDynCards();
+        renderCekRumahDyn();
+      };
+    }
+
+    if (typeof window.renderAll === "function") {
+      const _origAllDetail = window.renderAll;
+      window.renderAll = function() {
+        _origAllDetail.apply(this, arguments);
+        enhanceDynCards();
+        observeCekCard();
+        renderCekRumahDyn();
+      };
+    }
+
+    enhanceDynCards();
+    observeCekCard();
+    renderCekRumahDyn();
+    setTimeout(() => {
+      enhanceDynCards();
+      observeCekCard();
+      renderCekRumahDyn();
+    }, 250);
+  })();
+function renderPublicDynIuran() {
     const secKontak = document.getElementById("sec-kontak");
     if (!secKontak || !secKontak.parentNode) return;
     let sec = document.getElementById("sec-iuran-tambahan");
@@ -5287,7 +5793,6 @@ rows.push(`
 
     sec.innerHTML = `<h2>Progres Iuran Tambahan</h2><div class="kas-grid">${cards}</div>`;
   }
-
   const _origRenderAllV2 = renderAll;
   renderAll = function() {
     ensureIuranTambahan();
@@ -5721,6 +6226,985 @@ rows.push(`
   renderPublicStruktur();
   mountStrukturAdminUI();
   if (currentUser) renderAdminStrukturList();
+  // ===== NAVIGASI ATAS: MENU STRUKTUR ORGANISASI + PERBAIKAN TOMBOL AKTIF (V2) =====
+  (function initNavEnhancementV2() {
+    let _activeCls = "active";
+    let _lastActiveId = "";
+    let _clickLockTarget = "";
+    let _clickLockUntil = 0;
+    let _rafPending = false;
+    let _colorsCaptured = false;
+
+    function getNavElements() {
+      const sample = document.querySelector(
+        'a[href="#sec-kontak"], a[href="#sec-penduduk"], a[href="#sec-bansos"], a[href="#sec-kas"]'
+      );
+      if (!sample) return null;
+      let container = sample.parentElement;
+      if (!container || container.querySelectorAll('a[href^="#"]').length < 2) {
+        container = sample.closest("nav, header, ul, div") || sample.parentElement;
+      }
+      const items = Array.from(container.querySelectorAll('a[href^="#"]'));
+      if (items.length < 2) return null;
+      return { container, items };
+    }
+
+    function findScrollHost(el) {
+      let cur = el;
+      while (cur && cur !== document.body && cur !== document.documentElement) {
+        const st = getComputedStyle(cur);
+        if ((st.overflowX === "auto" || st.overflowX === "scroll") && cur.scrollWidth > cur.clientWidth + 2) {
+          return cur;
+        }
+        cur = cur.parentElement;
+      }
+      return el;
+    }
+
+    function detectActiveClass(items) {
+      if (items.some(a => a.classList.contains("active"))) return "active";
+      const named = items
+        .flatMap(a => Array.from(a.classList))
+        .find(c => /active|current|selected/i.test(c));
+      if (named) return named;
+      const otherClasses = new Set(items.slice(1).flatMap(a => Array.from(a.classList)));
+      const firstOnly = Array.from(items[0].classList).find(c => !otherClasses.has(c));
+      return firstOnly || "active";
+    }
+
+    function detectBaseClasses(items) {
+      const ref = items.find(a => a.getAttribute("href") === "#sec-kontak") || items[items.length - 1];
+      if (!ref) return "";
+      return Array.from(ref.classList)
+        .filter(c => c !== _activeCls && c !== "rt04-pill-on" && c !== "rt04-pill-off")
+        .join(" ");
+    }
+
+    function injectNavOverrideCSS(activeStyle, idleStyle) {
+      let style = document.getElementById("rt04NavOverrideStyle");
+      if (!style) {
+        style = document.createElement("style");
+        style.id = "rt04NavOverrideStyle";
+        document.head.appendChild(style);
+      }
+      const aBg = (activeStyle && activeStyle.bg) || "#047857";
+      const aCol = (activeStyle && activeStyle.color) || "#ffffff";
+      const aBd = (activeStyle && activeStyle.border) || aBg;
+      const iBg = (idleStyle && idleStyle.bg) || "#ffffff";
+      const iCol = (idleStyle && idleStyle.color) || "#1e293b";
+      const iBd = (idleStyle && idleStyle.border) || "#cbd5e1";
+
+      style.textContent = `
+        [data-rt04-nav="1"] a.rt04-pill-off,
+        [data-rt04-nav="1"] a.rt04-pill-off:first-child,
+        [data-rt04-nav="1"] a.rt04-pill-off:first-of-type {
+          background: ${iBg} !important;
+          background-color: ${iBg} !important;
+          color: ${iCol} !important;
+          border-color: ${iBd} !important;
+        }
+        [data-rt04-nav="1"] a.rt04-pill-on,
+        [data-rt04-nav="1"] a.rt04-pill-on:first-child,
+        [data-rt04-nav="1"] a.rt04-pill-on:first-of-type {
+          background: ${aBg} !important;
+          background-color: ${aBg} !important;
+          color: ${aCol} !important;
+          border-color: ${aBd} !important;
+        }
+      `;
+    }
+
+    function capturePillColors(items) {
+      if (_colorsCaptured) return;
+      _colorsCaptured = true;
+      const first = items[0];
+      const second = items.find((a, idx) => idx > 0 && a.getAttribute("href") !== "#sec-struktur") || items[1];
+      let activeStyle = null;
+      let idleStyle = null;
+
+      if (first) {
+        const cs = getComputedStyle(first);
+        if (cs.backgroundColor && cs.backgroundColor !== "rgba(0, 0, 0, 0)" && cs.backgroundColor !== "transparent") {
+          const aBorder = (parseFloat(cs.borderTopWidth) > 0) ? cs.borderTopColor : cs.backgroundColor;
+          activeStyle = { bg: cs.backgroundColor, color: cs.color, border: aBorder };
+        }
+      }
+      if (second) {
+        const cs = getComputedStyle(second);
+        const iBorder = (parseFloat(cs.borderTopWidth) > 0) ? cs.borderTopColor : "#cbd5e1";
+        idleStyle = { bg: cs.backgroundColor, color: cs.color, border: iBorder };
+      }
+      if (!activeStyle || (idleStyle && activeStyle.bg === idleStyle.bg)) {
+        activeStyle = { bg: "#047857", color: "#ffffff", border: "#047857" };
+      }
+      if (!idleStyle || idleStyle.bg === "rgba(0, 0, 0, 0)" || idleStyle.bg === "transparent") {
+        idleStyle = { bg: "#ffffff", color: "#1e293b", border: "#cbd5e1" };
+      }
+      injectNavOverrideCSS(activeStyle, idleStyle);
+    }
+
+    function ensureStrukturNavLink(nav) {
+      const { container, items } = nav;
+      let link = container.querySelector('a[href="#sec-struktur"]');
+      if (!link) {
+        link = document.createElement("a");
+        link.href = "#sec-struktur";
+        link.textContent = "Struktur Organisasi";
+        link.className = detectBaseClasses(items);
+        const kontakLink = container.querySelector('a[href="#sec-kontak"]');
+        if (kontakLink) container.insertBefore(link, kontakLink);
+        else container.appendChild(link);
+      }
+      const secStr = document.getElementById("sec-struktur");
+      const isVisible = !!(secStr && getComputedStyle(secStr).display !== "none");
+      link.style.display = isVisible ? "" : "none";
+      return link;
+    }
+
+    function getScrollOffset(container) {
+      const sticky = container.closest("nav, header, .tabs, .nav-wrap") || container;
+      const h = sticky ? sticky.getBoundingClientRect().height : 56;
+      return Math.min(Math.max(h, 40), 120) + 18;
+    }
+
+    function scrollPillIntoView(container, el) {
+      if (!container || !el) return;
+      const host = findScrollHost(container);
+      if (!host || host.scrollWidth <= host.clientWidth + 2) return;
+      const hRect = host.getBoundingClientRect();
+      const eRect = el.getBoundingClientRect();
+      if (eRect.left < hRect.left + 8 || eRect.right > hRect.right - 8) {
+        const targetLeft =
+          host.scrollLeft + (eRect.left - hRect.left) - host.clientWidth / 2 + eRect.width / 2;
+        host.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
+      }
+    }
+
+    function setActiveNav(targetId, doScrollPill) {
+      const nav = getNavElements();
+      if (!nav) return;
+      const { container } = nav;
+      const allItems = Array.from(container.querySelectorAll('a[href^="#"]'));
+      let activeEl = null;
+
+      allItems.forEach(a => {
+        const id = (a.getAttribute("href") || "").slice(1);
+        const isMatch = id === targetId && a.style.display !== "none";
+        a.style.removeProperty("background");
+        a.style.removeProperty("background-color");
+        a.style.removeProperty("color");
+        a.style.removeProperty("border-color");
+        a.classList.toggle(_activeCls, isMatch);
+        a.classList.toggle("rt04-pill-on", isMatch);
+        a.classList.toggle("rt04-pill-off", !isMatch);
+        if (isMatch) activeEl = a;
+      });
+
+      if (activeEl) {
+        _lastActiveId = targetId;
+        if (doScrollPill) scrollPillIntoView(container, activeEl);
+      }
+    }
+
+    function detectCurrentSectionId() {
+      const nav = getNavElements();
+      if (!nav) return "";
+      const { container } = nav;
+      const links = Array.from(container.querySelectorAll('a[href^="#"]'))
+        .filter(a => a.style.display !== "none");
+      const sections = links
+        .map(a => {
+          const id = (a.getAttribute("href") || "").slice(1);
+          const el = id ? document.getElementById(id) : null;
+          return el && getComputedStyle(el).display !== "none" ? { id, el } : null;
+        })
+        .filter(Boolean);
+
+      if (sections.length === 0) return "";
+
+      const scrollBottom = window.innerHeight + window.scrollY;
+      const docHeight = document.documentElement.scrollHeight;
+      if (window.scrollY > 20 && scrollBottom >= docHeight - 6) {
+        return sections[sections.length - 1].id;
+      }
+
+      const offset = getScrollOffset(container);
+      let current = sections[0].id;
+      for (const s of sections) {
+        if (s.el.getBoundingClientRect().top <= offset + 12) {
+          current = s.id;
+        }
+      }
+      return current;
+    }
+
+    function syncActiveFromScroll() {
+      if (_clickLockTarget && Date.now() < _clickLockUntil) {
+        setActiveNav(_clickLockTarget, false);
+        return;
+      }
+      _clickLockTarget = "";
+      const curId = detectCurrentSectionId();
+      if (curId && curId !== _lastActiveId) {
+        setActiveNav(curId, true);
+      }
+    }
+
+    function bindNavEvents() {
+      const nav = getNavElements();
+      if (!nav) return;
+      const { container } = nav;
+      if (container.dataset.rt04NavBound === "2") return;
+      container.dataset.rt04NavBound = "2";
+
+      container.addEventListener("click", function(ev) {
+        if (!ev.target || !ev.target.closest) return;
+        const a = ev.target.closest('a[href^="#"]');
+        if (!a || !container.contains(a)) return;
+        const id = (a.getAttribute("href") || "").slice(1);
+        const targetEl = id ? document.getElementById(id) : null;
+        if (!targetEl) return;
+
+        ev.preventDefault();
+        _clickLockTarget = id;
+        _clickLockUntil = Date.now() + 1200;
+
+        const offset = getScrollOffset(container);
+        const top = Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY - offset + 6);
+        window.scrollTo({ top, behavior: "smooth" });
+        try { history.replaceState(null, "", "#" + id); } catch (e) {}
+
+        setActiveNav(id, true);
+      }, true);
+
+      window.addEventListener("scroll", function() {
+        if (_rafPending) return;
+        _rafPending = true;
+        requestAnimationFrame(() => {
+          _rafPending = false;
+          syncActiveFromScroll();
+        });
+      }, { passive: true });
+
+      window.addEventListener("hashchange", function() {
+        const hashId = (location.hash || "").slice(1);
+        if (hashId) {
+          _clickLockTarget = hashId;
+          _clickLockUntil = Date.now() + 800;
+          setActiveNav(hashId, true);
+        }
+      });
+    }
+
+    function refreshNavEnhancement() {
+      const nav = getNavElements();
+      if (!nav) return;
+      nav.container.dataset.rt04Nav = "1";
+      if (!nav.container.dataset.rt04NavDetected) {
+        _activeCls = detectActiveClass(nav.items);
+        nav.container.dataset.rt04NavDetected = "1";
+      }
+      capturePillColors(nav.items);
+      ensureStrukturNavLink(nav);
+      bindNavEvents();
+
+      const offset = getScrollOffset(nav.container);
+      Array.from(nav.container.querySelectorAll('a[href^="#"]')).forEach(a => {
+        const id = (a.getAttribute("href") || "").slice(1);
+        const el = id ? document.getElementById(id) : null;
+        if (el) el.style.scrollMarginTop = offset + "px";
+      });
+
+      const hashId = (location.hash || "").slice(1);
+      const hasHash = Array.from(nav.container.querySelectorAll('a[href^="#"]'))
+        .some(a => (a.getAttribute("href") || "").slice(1) === hashId && a.style.display !== "none");
+      if (hasHash) setActiveNav(hashId, true);
+      else {
+        _lastActiveId = "";
+        syncActiveFromScroll();
+      }
+    }
+
+    if (typeof renderPublicStruktur === "function") {
+      const _origRenderPublicStrukturNav = renderPublicStruktur;
+      renderPublicStruktur = function() {
+        _origRenderPublicStrukturNav();
+        refreshNavEnhancement();
+      };
+    }
+
+    refreshNavEnhancement();
+    setTimeout(refreshNavEnhancement, 150);
+  })();
+  // ===== PINDAHKAN PROGRES IURAN TAMBAHAN KE BAWAH PROGRES PEMAKAMAN =====
+  (function initMoveDynIuranBelowPemakaman() {
+    function findDynIuranSection() {
+      const candidates = Array.from(document.querySelectorAll("section, div.card"));
+      return candidates.find(el => {
+        if (el.querySelector(".admin-form")) return false;
+        const h = el.querySelector("h2, h3");
+        return h && /^progres\s+iuran\s+tambahan$/i.test((h.textContent || "").trim());
+      }) || null;
+    }
+
+    function isPublicContentCard(el, dynSec) {
+      if (!el || el === dynSec) return false;
+      const tag = (el.tagName || "").toLowerCase();
+      if (tag === "header" || tag === "nav" || tag === "footer" || tag === "script" || tag === "style") return false;
+      const id = (el.id || "").toLowerCase();
+      if (id === "sec-struktur" || id === "sec-kontak" || id === "cloudsyncbar") return false;
+      if (/admin|login|modal|toast/.test(id)) return false;
+      if (el.classList && el.classList.contains("admin-form")) return false;
+      if (el.querySelector && el.querySelector(".admin-form")) return false;
+      return true;
+    }
+
+    function findPemakamanTarget(host, dynSec) {
+      const siblings = Array.from(host.children).filter(el => isPublicContentCard(el, dynSec));
+      let best = null;
+      let bestScore = 0;
+
+      for (const el of siblings) {
+        let score = 0;
+        const headings = Array.from(el.querySelectorAll("h1, h2, h3, h4"));
+        const headingTexts = headings.map(h => (h.textContent || "").trim());
+
+        if (headingTexts.some(t => /progres.*pemakaman|pemakaman.*progres/i.test(t))) {
+          score = 100;
+        } else {
+          const shortEls = Array.from(el.querySelectorAll("h1, h2, h3, h4, h5, strong, b, p, div, span"));
+          const hasProgresPemakaman = shortEls.some(node => {
+            if (node.children.length > 2) return false;
+            const txt = (node.textContent || "").trim();
+            return txt.length > 0 && txt.length < 80 && /progres.*pemakaman|pemakaman.*progres/i.test(txt);
+          });
+          if (hasProgresPemakaman) {
+            score = 80;
+          } else if (headingTexts.some(t => /pemakaman/i.test(t))) {
+            score = 60;
+          } else {
+            const hasPemakamanText = /pemakaman/i.test(el.textContent || "");
+            const hasProgressBar = !!el.querySelector('progress, [style*="width:"][style*="%"]');
+            const id = (el.id || "").toLowerCase();
+            if (hasPemakamanText && hasProgressBar && id !== "sec-penduduk" && id !== "sec-bansos") {
+              score = 40;
+            } else if (id === "sec-kas" || headingTexts.some(t => /transparansi.*kas|saldo\s*kas/i.test(t))) {
+              score = 20;
+            }
+          }
+        }
+
+        if (score > bestScore) {
+          bestScore = score;
+          best = el;
+        }
+      }
+      return best;
+    }
+
+    function moveDynIuranBelowPemakaman() {
+      const dynSec = findDynIuranSection();
+      if (!dynSec || !dynSec.parentNode) return;
+      const host = dynSec.parentNode;
+      const target = findPemakamanTarget(host, dynSec);
+      if (!target || target === dynSec) return;
+      if (target.nextElementSibling === dynSec) return;
+      host.insertBefore(dynSec, target.nextSibling);
+    }
+
+    if (typeof renderPublicDynIuran === "function") {
+      const _origDynMove = renderPublicDynIuran;
+      renderPublicDynIuran = function() {
+        _origDynMove.apply(this, arguments);
+        moveDynIuranBelowPemakaman();
+      };
+    }
+
+    if (typeof renderPublicStruktur === "function") {
+      const _origStrMove = renderPublicStruktur;
+      renderPublicStruktur = function() {
+        _origStrMove.apply(this, arguments);
+        moveDynIuranBelowPemakaman();
+      };
+    }
+
+    if (typeof renderAll === "function") {
+      const _origAllMove = renderAll;
+      renderAll = function() {
+        _origAllMove.apply(this, arguments);
+        moveDynIuranBelowPemakaman();
+      };
+    }
+
+    moveDynIuranBelowPemakaman();
+    setTimeout(moveDynIuranBelowPemakaman, 200);
+  })();
+ // ===== PISAHKAN IURAN TAMBAHAN + SEMBUNYIKAN INPUT KURSI LAMA (BERSIH) =====
+  (function initSeparateDynIuranOnly() {
+    function normTxt(s) {
+      return String(s || "").replace(/\s+/g, " ").trim().toLowerCase();
+    }
+
+    function findKasSection() {
+      const byId = document.getElementById("sec-kas");
+      if (byId) return byId;
+      const cards = Array.from(document.querySelectorAll("section, div.card"));
+      return cards.find(el => {
+        if (el.querySelector(".admin-form")) return false;
+        const h = el.querySelector("h2, h3");
+        return h && /transparansi\s+\d*\s*pos\s*kas/i.test((h.textContent || "").trim());
+      }) || null;
+    }
+
+    function findDynIuranSection() {
+      const cards = Array.from(document.querySelectorAll("section, div.card"));
+      return cards.find(el => {
+        if (el.querySelector(".admin-form")) return false;
+        const h = el.querySelector("h2, h3");
+        return h && /^progres\s+iuran\s+tambahan$/i.test((h.textContent || "").trim());
+      }) || null;
+    }
+
+    function findCekIuranSection() {
+      const cards = Array.from(document.querySelectorAll("section, div.card"));
+      return cards.find(el => {
+        if (el.querySelector(".admin-form")) return false;
+        const id = (el.id || "").toLowerCase();
+        if (id === "sec-kas" || id === "sec-struktur" || id === "sec-kontak" || id === "sec-dyn-iuran-auto") return false;
+        const h = el.querySelector("h2, h3");
+        const hTxt = h ? (h.textContent || "").trim() : "";
+        return /cek\s*iuran/i.test(hTxt) || /masukkan nomor blok\/rumah/i.test(el.textContent || "");
+      }) || null;
+    }
+
+    function getCardTitle(card) {
+      if (!card) return "";
+      for (const ch of Array.from(card.children)) {
+        const txt = (ch.textContent || "").replace(/\s+/g, " ").trim();
+        if (txt && txt.length < 70 && !/^rp\b/i.test(txt)) return txt;
+      }
+      const firstLine = (card.textContent || "").split("\n").map(s => s.trim()).find(Boolean) || "";
+      return firstLine.slice(0, 70);
+    }
+
+    function collectDynIuranTitles(dynGrid) {
+      const titles = new Set();
+      if (dynGrid) {
+        Array.from(dynGrid.children).forEach(card => {
+          if (getComputedStyle(card).display === "none") return;
+          const t = normTxt(getCardTitle(card));
+          if (t) titles.add(t);
+        });
+      }
+      if (typeof appData !== "undefined" && appData && Array.isArray(appData.iuranTambahan)) {
+        appData.iuranTambahan.forEach(it => {
+          if (!it || typeof it !== "object") return;
+          [it.nama, it.judul, it.label, it.name].forEach(val => {
+            const n = normTxt(val);
+            if (n) titles.add(n);
+          });
+          if (it.posKey && appData.kas && appData.kas[it.posKey] && appData.kas[it.posKey].nama) {
+            const n = normTxt(appData.kas[it.posKey].nama);
+            if (n) titles.add(n);
+          }
+        });
+      }
+      return titles;
+    }
+
+    function updatePosKasCount(kasSec, kasGrid) {
+      if (!kasSec || !kasGrid) return;
+      const visibleGridCount = Array.from(kasGrid.children).filter(card => {
+        if (card.dataset && card.dataset.rt04HiddenByDyn === "1") return false;
+        return getComputedStyle(card).display !== "none";
+      }).length;
+      const hasPemakaman = /saldo\s+dana\s+pemakaman/i.test(kasSec.textContent || "");
+      const totalPos = visibleGridCount + (hasPemakaman ? 1 : 0);
+      if (totalPos <= 0) return;
+
+      const h = kasSec.querySelector("h2, h3");
+      if (h) {
+        const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode())) {
+          if (/transparansi\s+\d+\s+pos\s*kas/i.test(node.nodeValue || "")) {
+            node.nodeValue = node.nodeValue.replace(
+              /(transparansi\s+)\d+(\s+pos\s*kas)/i,
+              "$1" + totalPos + "$2"
+            );
+          }
+        }
+      }
+
+      const navLink = document.querySelector('a[href="#sec-kas"]');
+      if (navLink && /^\s*\d+\s+saldo\s*kas\s*$/i.test(navLink.textContent || "")) {
+        navLink.textContent = totalPos + " Saldo Kas";
+      }
+    }
+
+    function hideFieldGroup(id, resetZero) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (resetZero) el.value = "0";
+      const parent = el.parentElement;
+      if (parent && parent.tagName === "DIV" && parent.querySelectorAll("input, select, textarea").length === 1) {
+        if (/kursi/i.test(parent.textContent || "")) {
+          parent.style.display = "none";
+          const grand = parent.parentElement;
+          if (grand && grand.classList && grand.classList.contains("form-row-2")) {
+            const anyVisible = Array.from(grand.children).some(ch => ch.style.display !== "none");
+            if (!anyVisible) grand.style.display = "none";
+          }
+          return;
+        }
+      }
+      const prev = el.previousElementSibling;
+      if (prev && prev.tagName === "LABEL" && /kursi/i.test(prev.textContent || "")) {
+        prev.style.display = "none";
+      }
+      el.style.display = "none";
+    }
+
+    function cleanKursiCopy(root) {
+      if (!root) return;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        const val = node.nodeValue || "";
+        if (/bulanan,\s*kursi\s*&\s*pemakaman/i.test(val)) {
+          node.nodeValue = val.replace(/bulanan,\s*kursi\s*&\s*pemakaman/gi, "bulanan & pemakaman");
+        }
+      }
+    }
+
+    function hideCekIuranKursiBlocks(cekSec) {
+      if (!cekSec) return;
+      Array.from(cekSec.querySelectorAll("strong")).forEach(st => {
+        if (!/^dana\s*aset\s*kursi$/i.test((st.textContent || "").trim())) return;
+        let target = st.parentElement;
+        if (!target) return;
+        if (target.parentElement && target.parentElement.tagName === "DIV" && !target.parentElement.classList.contains("card")) {
+          const up = target.parentElement;
+          const upTxt = up.textContent || "";
+          if (/terkumpul|bebas|subsidi|kursi/i.test(upTxt) && !/pemakaman|bulanan|kebersihan|keamanan/i.test(upTxt)) {
+            target = up;
+          }
+        }
+        if (!/pemakaman|bulanan|kebersihan|keamanan/i.test(target.textContent || "")) {
+          target.style.display = "none";
+        }
+      });
+      cleanKursiCopy(cekSec);
+    }
+
+    function observeCekIuran(cekSec) {
+      if (!cekSec || cekSec.dataset.rt04CekObs === "1") return;
+      cekSec.dataset.rt04CekObs = "1";
+      const obs = new MutationObserver(() => hideCekIuranKursiBlocks(cekSec));
+      obs.observe(cekSec, { childList: true, subtree: true });
+    }
+
+    function hideLegacyKursiUI() {
+      // Hapus sisa bar pemulihan / clone dari skrip lama jika ada
+      const oldRestore = document.getElementById("rt04RestoreKursiBar");
+      if (oldRestore) oldRestore.remove();
+      document.querySelectorAll('[data-rt04-kursi-clone="1"]').forEach(el => el.remove());
+
+      // Sembunyikan blok Setoran Kursi di Tab 3B (tanpa menyentuh Pemakaman)
+      const box = document.getElementById("inKursiStatusBox");
+      if (box) {
+        let target = box.parentElement;
+        while (target && target.parentElement) {
+          const p = target.parentElement;
+          if (
+            p.classList.contains("admin-form") ||
+            p.querySelector("#inMakamStatusBox, #inAddMakam, button[onclick*='saveWargaCicilan']")
+          ) break;
+          if (p.tagName === "DIV" && p.querySelector("#inKursiStatusSel") && p.querySelector("#inAddKursi")) {
+            target = p;
+            break;
+          }
+          target = p;
+        }
+        if (target && !target.querySelector("#inMakamStatusBox, #inAddMakam, button[onclick*='saveWargaCicilan']")) {
+          target.style.display = "none";
+        }
+      }
+      const selKursi = document.getElementById("inKursiStatusSel");
+      if (selKursi) selKursi.value = "auto";
+      const inpKursi = document.getElementById("inAddKursi");
+      if (inpKursi) inpKursi.value = "0";
+      const btnCicil = document.querySelector("button[onclick*='saveWargaCicilan']");
+      if (btnCicil && /kursi/i.test(btnCicil.textContent || "")) {
+        btnCicil.textContent = "Simpan Setoran Pemakaman";
+      }
+
+      // Sembunyikan input kursi di Tab 4 (nilai edit rumah tidak di-nolkan agar arsip lama aman)
+      hideFieldGroup("newRumahKursiAwal", true);
+      hideFieldGroup("editRumahKursi", false);
+      hideFieldGroup("editRumahKursiTarget", false);
+      document.querySelectorAll('option[value="reguler"]').forEach(opt => {
+        if (/kursi/i.test(opt.textContent || "")) {
+          opt.textContent = opt.textContent.replace(/bulanan,\s*kursi\s*&\s*pemakaman/gi, "bulanan & pemakaman");
+        }
+      });
+
+      // Sembunyikan rincian Dana Aset Kursi lama di kartu Cek Iuran
+      const cekSec = findCekIuranSection();
+      if (cekSec) {
+        hideCekIuranKursiBlocks(cekSec);
+        observeCekIuran(cekSec);
+      }
+    }
+
+    function syncKasAndDynIuran() {
+      const kasSec = findKasSection();
+      if (kasSec) {
+        const kasGrid = kasSec.querySelector(".kas-grid");
+        if (kasGrid) {
+          const dynSec = findDynIuranSection();
+          const dynGrid = dynSec ? dynSec.querySelector(".kas-grid") : null;
+          const dynTitles = collectDynIuranTitles(dynGrid);
+
+          Array.from(kasGrid.children).forEach(card => {
+            delete card.dataset.rt04HiddenByDyn;
+            const title = normTxt(getCardTitle(card));
+            if (title && dynTitles.has(title)) {
+              card.style.display = "none";
+              card.dataset.rt04HiddenByDyn = "1";
+            } else {
+              card.style.display = "";
+            }
+          });
+
+          if (dynSec && dynGrid) {
+            const realDynCount = Array.from(dynGrid.children).filter(c => getComputedStyle(c).display !== "none").length;
+            dynSec.style.display = realDynCount > 0 ? "" : "none";
+          }
+
+          updatePosKasCount(kasSec, kasGrid);
+        }
+      }
+      hideLegacyKursiUI();
+    }
+
+    ["renderPublicDynIuran", "renderAll", "renderPublicStruktur", "fillAdminForms"].forEach(fnName => {
+      if (typeof window[fnName] === "function") {
+        const orig = window[fnName];
+        window[fnName] = function() {
+          orig.apply(this, arguments);
+          syncKasAndDynIuran();
+        };
+      }
+    });
+
+    syncKasAndDynIuran();
+    setTimeout(syncKasAndDynIuran, 250);
+  })();
+  // ===== PEMISAHAN KHUSUS IURAN TAMBAHAN DARI TRANSPARANSI POS KAS =====
+  (function initForceSeparateDynIuran() {
+    let _busy = false;
+    let _obs = null;
+    let _observedGrid = null;
+    const CORE_SAFE_KEYS = new Set(["kebersihan", "keamanan", "operasional", "pemakaman"]);
+
+    const normTxt = s => String(s || "").replace(/\s+/g, " ").trim().toLowerCase();
+
+    function findKasSection() {
+      const byId = document.getElementById("sec-kas");
+      if (byId) return byId;
+      return Array.from(document.querySelectorAll("section, div.card")).find(el => {
+        if (el.querySelector(".admin-form")) return false;
+        const h = el.querySelector("h2, h3");
+        return h && /transparansi\s+\d*\s*pos\s*kas/i.test((h.textContent || "").trim());
+      }) || null;
+    }
+
+    function findDynSection() {
+      const byId = document.getElementById("sec-iuran-tambahan");
+      if (byId) return byId;
+      return Array.from(document.querySelectorAll("section, div.card")).find(el => {
+        if (el.querySelector(".admin-form")) return false;
+        const h = el.querySelector("h2, h3");
+        return h && /^progres\s+iuran\s+tambahan$/i.test((h.textContent || "").trim());
+      }) || null;
+    }
+
+    function getCardLabel(card) {
+      if (!card) return "";
+      const lbl = card.querySelector(".lbl, .kas-lbl");
+      if (lbl) {
+        const t = (lbl.textContent || "").trim();
+        if (t && !/^rp\b/i.test(t)) return t;
+      }
+      for (const ch of Array.from(card.children)) {
+        const t = (ch.textContent || "").replace(/\s+/g, " ").trim();
+        if (t && t.length < 70 && !/^rp\b/i.test(t)) return t;
+      }
+      return "";
+    }
+
+    function collectDynIdentifiers(dynSec) {
+      const names = new Set();
+      const keys = new Set();
+
+      if (typeof getDynamicPosList === "function") {
+        try {
+          getDynamicPosList().forEach(p => {
+            if (!p) return;
+            if (p.key) keys.add(String(p.key));
+            if (p.nama) names.add(normTxt(p.nama));
+            if (p.key && typeof appData !== "undefined" && appData && appData.kas && appData.kas[p.key] && appData.kas[p.key].nama) {
+              names.add(normTxt(appData.kas[p.key].nama));
+            }
+          });
+        } catch (e) {}
+      }
+
+      if (typeof appData !== "undefined" && appData && appData.kas) {
+        Object.keys(appData.kas).forEach(k => {
+          if (CORE_SAFE_KEYS.has(k)) return;
+          const item = appData.kas[k];
+          if (item && (item.skema === "cicilan_rumah" || item.skema === "cicilan_kk" || item.skema === "bulanan")) {
+            keys.add(String(k));
+            if (item.nama) names.add(normTxt(item.nama));
+          }
+        });
+      }
+
+      if (dynSec) {
+        dynSec.querySelectorAll(".kas-grid .kas-item").forEach(card => {
+          const t = normTxt(getCardLabel(card));
+          if (t) names.add(t);
+        });
+      }
+
+      return { names, keys };
+    }
+
+    function updateKasCount(kasSec, kasGrid) {
+      if (!kasSec || !kasGrid) return;
+      const visibleCards = Array.from(kasGrid.children).filter(card => {
+        return card.dataset.rt04DynHidden !== "1" && getComputedStyle(card).display !== "none";
+      }).length;
+      const hasPemakaman = /saldo\s+dana\s+pemakaman/i.test(kasSec.textContent || "");
+      const total = visibleCards + (hasPemakaman ? 1 : 0);
+      if (total <= 0) return;
+
+      const h = kasSec.querySelector("h2, h3");
+      if (h) {
+        const walker = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode())) {
+          const next = (node.nodeValue || "").replace(
+            /(transparansi\s+)\d+(\s+pos\s*kas)/i,
+            "$1" + total + "$2"
+          );
+          if (next !== node.nodeValue) node.nodeValue = next;
+        }
+      }
+
+      const navLink = document.querySelector('a[href="#sec-kas"]');
+      if (navLink && /^\s*\d+\s+saldo\s*kas\s*$/i.test(navLink.textContent || "")) {
+        const want = total + " Saldo Kas";
+        if (navLink.textContent.trim() !== want) navLink.textContent = want;
+      }
+    }
+
+    function ensureSubtitle(dynSec) {
+      if (!dynSec || dynSec.querySelector('[data-rt04-dyn-sub="1"]')) return;
+      const h = dynSec.querySelector("h2, h3");
+      if (!h) return;
+      const p = document.createElement("p");
+      p.className = "sub";
+      p.dataset.rt04DynSub = "1";
+      p.style.marginTop = "2px";
+      p.style.marginBottom = "10px";
+      p.textContent = "Dipisahkan dari pos kas rutin & dana duka";
+      h.insertAdjacentElement("afterend", p);
+    }
+
+    function attachObserver(kasGrid) {
+      if (!kasGrid || kasGrid === _observedGrid) return;
+      if (_obs) _obs.disconnect();
+      _observedGrid = kasGrid;
+      _obs = new MutationObserver(() => {
+        if (!_busy) applySeparation();
+      });
+      _obs.observe(kasGrid, { childList: true });
+    }
+
+    function applySeparation() {
+      if (_busy) return;
+      _busy = true;
+      try {
+        const kasSec = findKasSection();
+        const dynSec = findDynSection();
+
+        if (kasSec && dynSec && kasSec.parentNode === dynSec.parentNode && kasSec.nextElementSibling !== dynSec) {
+          kasSec.parentNode.insertBefore(dynSec, kasSec.nextSibling);
+        }
+
+        if (dynSec) {
+          const hasDynItems = typeof getDynamicPosList === "function"
+            ? getDynamicPosList().length > 0
+            : dynSec.querySelectorAll(".kas-grid .kas-item").length > 0;
+          dynSec.style.display = hasDynItems ? "block" : "none";
+          if (hasDynItems) ensureSubtitle(dynSec);
+        }
+
+        if (kasSec) {
+          const kasGrid = kasSec.querySelector(".kas-grid");
+          if (kasGrid) {
+            const { names, keys } = collectDynIdentifiers(dynSec);
+            Array.from(kasGrid.children).forEach(card => {
+              const titleNorm = normTxt(getCardLabel(card));
+              const cardKey = (card.dataset && (card.dataset.posKey || card.dataset.key || card.dataset.pos)) || "";
+              const isDyn = (cardKey && keys.has(String(cardKey))) || (titleNorm && names.has(titleNorm));
+
+              if (isDyn) {
+                card.dataset.rt04DynHidden = "1";
+                card.style.setProperty("display", "none", "important");
+              } else {
+                delete card.dataset.rt04DynHidden;
+                if (card.style.display === "none") card.style.removeProperty("display");
+              }
+            });
+            updateKasCount(kasSec, kasGrid);
+            attachObserver(kasGrid);
+          }
+        }
+      } finally {
+        _busy = false;
+      }
+    }
+
+    ["renderPublicDynIuran", "renderAll", "renderKas", "renderPublicStruktur"].forEach(fnName => {
+      if (typeof window[fnName] === "function") {
+        const orig = window[fnName];
+        window[fnName] = function() {
+          orig.apply(this, arguments);
+          applySeparation();
+        };
+      }
+    });
+
+    applySeparation();
+    setTimeout(applySeparation, 200);
+    setTimeout(applySeparation, 1000);
+  })();
+  // ===== BUNGKUS TRANSPARANSI POS KAS DALAM KOTAK (.card) + RAPIKAN GRID =====
+  (function initBoxKasSection() {
+    function findKasSection() {
+      const byId = document.getElementById("sec-kas");
+      if (byId) return byId;
+      return Array.from(document.querySelectorAll("section, div.card")).find(el => {
+        if (el.querySelector(".admin-form")) return false;
+        const h = el.querySelector("h2, h3");
+        return h && /transparansi\s+\d*\s*pos\s*kas/i.test((h.textContent || "").trim());
+      }) || null;
+    }
+
+    function findReferenceCard(kasSec) {
+      const dyn = document.getElementById("sec-iuran-tambahan");
+      if (dyn && dyn !== kasSec && dyn.classList.contains("card") && getComputedStyle(dyn).display !== "none") {
+        return dyn;
+      }
+      return Array.from(document.querySelectorAll("section.card, div.card")).find(el => {
+        return el !== kasSec && !el.querySelector(".admin-form") && !kasSec.contains(el) && getComputedStyle(el).display !== "none";
+      }) || null;
+    }
+
+    function isTransparentBg(bg) {
+      return !bg || bg === "transparent" || bg === "rgba(0, 0, 0, 0)";
+    }
+
+    function applyKasBoxStyle() {
+      const kasSec = findKasSection();
+      if (!kasSec) return;
+
+      kasSec.classList.add("card");
+
+      if (!kasSec.dataset.rt04BoxChecked) {
+        kasSec.dataset.rt04BoxChecked = "1";
+        const cs = getComputedStyle(kasSec);
+        const needsFallback =
+          isTransparentBg(cs.backgroundColor) ||
+          parseFloat(cs.borderTopWidth) === 0 ||
+          parseFloat(cs.paddingTop) < 8;
+
+        let st = document.getElementById("rt04KasBoxStyle");
+        if (!st) {
+          st = document.createElement("style");
+          st.id = "rt04KasBoxStyle";
+          document.head.appendChild(st);
+        }
+
+        if (needsFallback) {
+          const ref = findReferenceCard(kasSec);
+          const rcs = ref ? getComputedStyle(ref) : null;
+          const bg = rcs && !isTransparentBg(rcs.backgroundColor) ? rcs.backgroundColor : "var(--card, #ffffff)";
+          const bd = rcs && parseFloat(rcs.borderTopWidth) > 0
+            ? `${rcs.borderTopWidth} ${rcs.borderTopStyle} ${rcs.borderTopColor}`
+            : "1px solid var(--border, #e2e8f0)";
+          const br = rcs && parseFloat(rcs.borderTopLeftRadius) > 0 ? rcs.borderTopLeftRadius : "16px";
+          const pad = rcs && parseFloat(rcs.paddingTop) >= 8
+            ? `${rcs.paddingTop} ${rcs.paddingRight} ${rcs.paddingBottom} ${rcs.paddingLeft}`
+            : "16px";
+          const sh = rcs && rcs.boxShadow && rcs.boxShadow !== "none"
+            ? rcs.boxShadow
+            : "0 2px 10px rgba(15, 23, 42, 0.04)";
+          const mb = rcs ? rcs.marginBottom : "14px";
+
+          st.textContent = `
+            .rt04-kas-boxed {
+              box-sizing: border-box !important;
+              background: ${bg} !important;
+              border: ${bd} !important;
+              border-radius: ${br} !important;
+              padding: ${pad} !important;
+              box-shadow: ${sh} !important;
+              margin-bottom: ${mb} !important;
+            }
+            .rt04-kas-boxed > *:first-child { margin-top: 0 !important; }
+            .rt04-kas-boxed > *:last-child { margin-bottom: 0 !important; }
+          `;
+          kasSec.classList.add("rt04-kas-boxed");
+        } else {
+          st.textContent = `
+            .rt04-kas-trim > *:first-child { margin-top: 0; }
+            .rt04-kas-trim > *:last-child { margin-bottom: 0; }
+          `;
+          kasSec.classList.add("rt04-kas-trim");
+        }
+      }
+
+      const kasGrid = kasSec.querySelector(".kas-grid");
+      if (kasGrid) {
+        const visibleItems = Array.from(kasGrid.children).filter(card => {
+          return card.dataset.rt04DynHidden !== "1" && getComputedStyle(card).display !== "none";
+        });
+        visibleItems.forEach(card => card.style.removeProperty("grid-column"));
+        if (visibleItems.length > 1 && visibleItems.length % 2 === 1) {
+          visibleItems[visibleItems.length - 1].style.gridColumn = "1 / -1";
+        }
+      }
+    }
+
+    ["renderAll", "renderKas", "renderPublicDynIuran", "renderPublicStruktur"].forEach(fnName => {
+      if (typeof window[fnName] === "function") {
+        const orig = window[fnName];
+        window[fnName] = function() {
+          orig.apply(this, arguments);
+          applyKasBoxStyle();
+        };
+      }
+    });
+
+    applyKasBoxStyle();
+    setTimeout(applyKasBoxStyle, 250);
+    setTimeout(applyKasBoxStyle, 1100);
+  })();
 </script>
 </body>
 </html>
